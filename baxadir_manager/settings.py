@@ -9,7 +9,8 @@ https://docs.djangoproject.com/en/4.2/topics/settings/
 For the full list of settings and their values, see
 https://docs.djangoproject.com/en/4.2/ref/settings/
 """
-
+import os
+import environ
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -19,9 +20,10 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # Quick-start development settings - unsuitable for production
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
+env = environ.Env(DEBUG=bool, False, PORT = int, 8000,)
 
 
-DEBUG = True
+PORT=env('PORT')
 
 ALLOWED_HOSTS = []
 
@@ -78,6 +80,11 @@ DATABASES = {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
     }
+
+    'extra':{
+        'SQLITE_URL',
+        default = 'sqlite:back/db.sqlite3'
+    }
 }
 
 
@@ -127,3 +134,17 @@ STATICFILES_DIRS = ''
 # https://docs.djangoproject.com/en/4.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+BASE_DIR= os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+environ.Env.read_env(os.path.join(BASE_DIR, '.env'))
+
+DEBUG = env('DEBUG')
+
+SECRET_KEY=env('SECRET_KEY')
+
+CACHES = {
+    'default': env.cache(),
+
+    'redis': env.cache_url('REDIS_URL')
+}
